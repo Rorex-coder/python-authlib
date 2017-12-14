@@ -8,7 +8,7 @@ from .oauth2_server import create_authorization_server
 class PasswordTest(TestCase):
     def prepare_data(self):
         server = create_authorization_server(self.app)
-        server.register_endpoint_grant(PasswordGrant)
+        server.register_grant_endpoint(PasswordGrant)
 
         user = User(username='foo')
         db.session.add(user)
@@ -23,6 +23,41 @@ class PasswordTest(TestCase):
         )
         db.session.add(client)
         db.session.commit()
+
+    def test_invalid_client(self):
+        self.prepare_data()
+        rv = self.client.post('/oauth/token', data={
+            'grant_type': 'password',
+            'username': 'foo',
+            'password': 'ok',
+        })
+        resp = json.loads(rv.data)
+        self.assertEqual(resp['error'], 'invalid_client')
+
+        headers = self.create_basic_header(
+            'password-client', 'invalid-secret'
+        )
+        rv = self.client.post('/oauth/token', data={
+            'grant_type': 'password',
+            'username': 'foo',
+            'password': 'ok',
+        }, headers=headers)
+        resp = json.loads(rv.data)
+        self.assertEqual(resp['error'], 'invalid_client')
+
+    def test_invalid_scope(self):
+        self.prepare_data()
+        headers = self.create_basic_header(
+            'password-client', 'password-secret'
+        )
+        rv = self.client.post('/oauth/token', data={
+            'grant_type': 'password',
+            'username': 'foo',
+            'password': 'ok',
+            'scope': 'invalid',
+        }, headers=headers)
+        resp = json.loads(rv.data)
+        self.assertEqual(resp['error'], 'invalid_scope')
 
     def test_authorize_token(self):
         self.prepare_data()
