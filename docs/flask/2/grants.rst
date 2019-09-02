@@ -2,6 +2,7 @@ Register Grants
 ===============
 
 .. module:: authlib.oauth2.rfc6749.grants
+    :noindex:
 
 There are four grant types defined by RFC6749, you can also create your own
 extended grant. Register the supported grant types to the authorization server.
@@ -159,6 +160,11 @@ provides it as a grant type, implement it with a subclass of
 
         def authenticate_user(self, credential):
             return User.query.get(credential.user_id)
+
+        def revoke_old_credential(self, credential):
+            credential.revoked = True
+            db.session.add(credential)
+            db.session.commit()
 
     # register it to grant endpoint
     server.register_grant(RefreshTokenGrant)

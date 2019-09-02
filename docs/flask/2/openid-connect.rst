@@ -13,7 +13,7 @@ Since OpenID Connect is built on OAuth 2.0 frameworks, you need to read
 :ref:`flask_oauth2_server` at first.
 
 .. module:: authlib.oauth2.rfc6749.grants
-
+    :noindex:
 
 .. versionchanged:: v0.12
 
