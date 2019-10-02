@@ -1,13 +1,11 @@
 # flake8: noqa
 
-from .authorization_server import AuthorizationServer
-from .resource_protector import (
+from authlib.integrations.flask_oauth2 import (
+    AuthorizationServer,
     ResourceProtector,
-    current_token
-)
-from .signals import (
+    current_token,
     client_authenticated,
     token_authenticated,
-    token_revoked
+    token_revoked,
 )
 from .cache import register_cache_authorization_code
