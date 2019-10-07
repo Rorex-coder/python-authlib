@@ -2,7 +2,7 @@ from requests import Session
 from requests.auth import AuthBase
 from authlib.oauth2.client import OAuth2Client
 from authlib.oauth2.auth import ClientAuth, TokenAuth
-from authlib.integrations._client import (
+from .._client import (
     OAuthError,
     InvalidTokenError,
     MissingTokenError,
@@ -88,7 +88,8 @@ class OAuth2Session(OAuth2Client, Session):
                  token_endpoint_auth_method=None,
                  revocation_endpoint_auth_method=None,
                  scope=None, redirect_uri=None,
-                 token=None, token_placement='header', update_token=None, **kwargs):
+                 token=None, token_placement='header',
+                 update_token=None, **kwargs):
 
         Session.__init__(self)
         OAuth2Client.__init__(
@@ -100,13 +101,6 @@ class OAuth2Session(OAuth2Client, Session):
             token=token, token_placement=token_placement,
             update_token=update_token, **kwargs
         )
-
-    def register_client_auth_method(self, func):
-        """Extend client authenticate for token endpoint.
-
-        :param func: a function to sign the request
-        """
-        self.client_auth_class.register_auth_method(self.token_endpoint_auth_method, func)
 
     def fetch_access_token(self, url=None, **kwargs):
         """Alias for fetch_token."""
