@@ -1,7 +1,7 @@
 import time
 import pytest
 from authlib.integrations.httpx_client import AsyncAssertionClient
-from tests.py3.utils import MockDispatch
+from tests.py3.utils import AsyncMockDispatch
 
 
 default_token = {
@@ -28,7 +28,7 @@ async def test_refresh_token():
         audience='foo',
         alg='HS256',
         key='secret',
-        app=MockDispatch(default_token, assert_func=verifier)
+        app=AsyncMockDispatch(default_token, assert_func=verifier)
     ) as client:
         await client.get('https://i.b')
 
@@ -45,7 +45,7 @@ async def test_refresh_token():
         key='secret',
         scope='email',
         claims={'test_mode': 'true'},
-        app=MockDispatch(default_token, assert_func=verifier)
+        app=AsyncMockDispatch(default_token, assert_func=verifier)
     ) as client:
         await client.get('https://i.b')
         await client.get('https://i.b')

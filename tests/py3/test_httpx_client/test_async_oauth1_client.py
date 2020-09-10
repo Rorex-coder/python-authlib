@@ -5,7 +5,7 @@ from authlib.integrations.httpx_client import (
     SIGNATURE_TYPE_BODY,
     SIGNATURE_TYPE_QUERY,
 )
-from tests.py3.utils import MockDispatch
+from tests.py3.utils import AsyncMockDispatch
 
 oauth_url = 'https://example.com/oauth'
 
@@ -19,7 +19,7 @@ async def test_fetch_request_token_via_header():
         assert 'oauth_consumer_key="id"' in auth_header
         assert 'oauth_signature=' in auth_header
 
-    app = MockDispatch(request_token, assert_func=assert_func)
+    app = AsyncMockDispatch(request_token, assert_func=assert_func)
     async with AsyncOAuth1Client('id', 'secret', app=app) as client:
         response = await client.fetch_request_token(oauth_url)
 
@@ -38,7 +38,7 @@ async def test_fetch_request_token_via_body():
         assert b'oauth_consumer_key=id' in content
         assert b'&oauth_signature=' in content
 
-    mock_response = MockDispatch(request_token, assert_func=assert_func)
+    mock_response = AsyncMockDispatch(request_token, assert_func=assert_func)
 
     async with AsyncOAuth1Client(
         'id', 'secret', signature_type=SIGNATURE_TYPE_BODY,
@@ -61,7 +61,7 @@ async def test_fetch_request_token_via_query():
         assert 'oauth_consumer_key=id' in url
         assert '&oauth_signature=' in url
 
-    mock_response = MockDispatch(request_token, assert_func=assert_func)
+    mock_response = AsyncMockDispatch(request_token, assert_func=assert_func)
 
     async with AsyncOAuth1Client(
         'id', 'secret', signature_type=SIGNATURE_TYPE_QUERY,
@@ -83,7 +83,7 @@ async def test_fetch_access_token():
         assert 'oauth_consumer_key="id"' in auth_header
         assert 'oauth_signature=' in auth_header
 
-    mock_response = MockDispatch(request_token, assert_func=assert_func)
+    mock_response = AsyncMockDispatch(request_token, assert_func=assert_func)
     async with AsyncOAuth1Client(
         'id', 'secret', token='foo', token_secret='bar',
         app=mock_response,
@@ -98,7 +98,7 @@ async def test_fetch_access_token():
 
 @pytest.mark.asyncio
 async def test_get_via_header():
-    mock_response = MockDispatch(b'hello')
+    mock_response = AsyncMockDispatch(b'hello')
     async with AsyncOAuth1Client(
         'id', 'secret', token='foo', token_secret='bar',
         app=mock_response,
@@ -121,7 +121,7 @@ async def test_get_via_body():
         assert b'oauth_consumer_key=id' in content
         assert b'oauth_signature=' in content
 
-    mock_response = MockDispatch(b'hello', assert_func=assert_func)
+    mock_response = AsyncMockDispatch(b'hello', assert_func=assert_func)
     async with AsyncOAuth1Client(
         'id', 'secret', token='foo', token_secret='bar',
         signature_type=SIGNATURE_TYPE_BODY,
@@ -138,7 +138,7 @@ async def test_get_via_body():
 
 @pytest.mark.asyncio
 async def test_get_via_query():
-    mock_response = MockDispatch(b'hello')
+    mock_response = AsyncMockDispatch(b'hello')
     async with AsyncOAuth1Client(
         'id', 'secret', token='foo', token_secret='bar',
         signature_type=SIGNATURE_TYPE_QUERY,
